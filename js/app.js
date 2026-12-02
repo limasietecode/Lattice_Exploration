@@ -661,7 +661,7 @@
   // ---------------------------------------------------------------------------------
   //  RANDOM: every input over its full slider range, except Size
   // ---------------------------------------------------------------------------------
-  function randomize() {
+  function randomize(quiet) {
     let fallback = null;
     for (let attempt = 0; attempt < 4000; attempt++) {
       const trial = { Size: state.params.Size };
@@ -673,11 +673,11 @@
       }
       const r = O.build(trial);
       if (!r.ok) continue;
-      if (!r.warnings.length) { applyRandom(trial, attempt + 1); return; }
+      if (!r.warnings.length) { applyRandom(trial, quiet ? 0 : attempt + 1); return; }
       if (!fallback) fallback = trial;
     }
-    if (fallback) { applyRandom(fallback, 0); toast('Random result overlaps its neighbours, try again'); }
-    else toast('No valid random shape found, try again');
+    if (fallback) { applyRandom(fallback, 0); if (!quiet) toast('Random result overlaps its neighbours, try again'); }
+    else if (!quiet) toast('No valid random shape found, try again');
   }
 
   function applyRandom(params, tries) {
@@ -687,6 +687,34 @@
     commit();
     if (tries) toast('Random shape · ' + (tries === 1 ? 'first try' : tries + ' tries'));
   }
+
+  // ---------------------------------------------------------------------------------
+  //  PLAY: keep randomising until pressed again
+  // ---------------------------------------------------------------------------------
+  let playTimer = 0;
+  let playCount = 0;
+  const playDelay = () => Math.round(+$('playSpeed').value * 1000);
+
+  function setPlaying(on) {
+    const btn = $('playBtn');
+    clearTimeout(playTimer);
+    playTimer = 0;
+    btn.classList.toggle('playing', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.querySelector('span').textContent = on ? 'Stop' : 'Play';
+    if (on) {
+      playCount = 0;
+      const step = () => {
+        randomize(true);
+        playCount++;
+        playTimer = setTimeout(step, playDelay());
+      };
+      step();
+    } else if (playCount) {
+      toast(playCount + (playCount === 1 ? ' shape' : ' shapes') + ' · ⌘Z steps back through them');
+    }
+  }
+  const togglePlay = () => setPlaying(!playTimer);
 
   // ---------------------------------------------------------------------------------
   //  EXPORT / IMPORT
@@ -802,6 +830,8 @@
       else if (e.key === '1') setView('module');
       else if (e.key === '2') setView('array');
       else if (e.key === 'R' && e.shiftKey) randomize();
+      else if (e.key === ' ' && !e.target.matches('button')) { e.preventDefault(); togglePlay(); }
+      else if (e.key === 'Escape' && playTimer) setPlaying(false);
       else if (e.key === 'r') variation();
     });
   }
@@ -823,7 +853,13 @@
     $('redoBtn').addEventListener('click', redo);
     $('fitBtn').addEventListener('click', fitView);
     $('variantBtn').addEventListener('click', variation);
-    $('randomBtn').addEventListener('click', randomize);
+    $('randomBtn').addEventListener('click', () => randomize());
+    $('playBtn').addEventListener('click', togglePlay);
+    $('playSpeed').addEventListener('input', () => {
+      $('playSpeedOut').textContent = (+$('playSpeed').value).toFixed(1) + ' s';
+      setRangeFill($('playSpeed'));
+    });
+    setRangeFill($('playSpeed'));
     $('resetAllBtn').addEventListener('click', () => {
       state.params = Object.assign({}, O.DEFAULTS);
       syncAllFields(); rebuild(); commit(); toast('All parameters reset');

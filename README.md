@@ -22,6 +22,8 @@ The geometry kernel (`js/geometry.js`) is a line-by-line port of the C# script:
 - Pan (drag), zoom (scroll or pinch), double-click or **F** to fit. **1** / **2** switch views.
 - **Random** (Shift+R, top of the parameter panel) picks every input except Size anywhere in its slider range,
   retrying until the shape builds without errors or warnings.
+- **Play** (Space) keeps pressing Random at the chosen speed until you press it again (or Esc).
+  Every shape goes into the undo history, so ⌘Z steps back through them.
 - Undo / redo (⌘Z / ⇧⌘Z). **Variation** (R) nudges every input a little and keeps only valid results.
 - Export **SVG** (mm, true arcs, blends as cubic curves) and **PNG**; save / load presets as JSON.
 - **Copy values** copies every input as `Name<TAB>value` to set the same values back in Grasshopper.

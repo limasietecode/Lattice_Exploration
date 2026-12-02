@@ -114,6 +114,16 @@ button, input { font: inherit; color: inherit; }
 .btn.small svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .btn.small svg circle { fill: currentColor; stroke: none; }
 .panel-head { align-items: center; }
+.panel-actions { gap: 8px; margin: 12px 0 2px; }
+.panel-actions .btn { flex: 1; justify-content: center; padding: 7px 12px; font-size: 13px; }
+.btn.play svg path, .btn.play svg rect { fill: currentColor; stroke: none; }
+.btn.play .i-pause { display: none; }
+.btn.play.playing { background: var(--accent); color: #fff; }
+.btn.play.playing .i-play { display: none; }
+.btn.play.playing .i-pause { display: inline; }
+.play-speed { display: flex; align-items: center; gap: 10px; margin: 8px 4px 0; color: var(--text-2); font-size: 12px; }
+.play-speed input[type=range] { flex: 1; }
+.play-speed output { width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
 .panel-note { color: var(--text-2); font-size: 12px; margin: 6px 4px 14px; line-height: 1.4; }
 
 .group { margin-bottom: 14px; }

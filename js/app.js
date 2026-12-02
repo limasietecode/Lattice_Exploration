@@ -659,6 +659,36 @@
   }
 
   // ---------------------------------------------------------------------------------
+  //  RANDOM: every input over its full slider range, except Size
+  // ---------------------------------------------------------------------------------
+  function randomize() {
+    let fallback = null;
+    for (let attempt = 0; attempt < 4000; attempt++) {
+      const trial = { Size: state.params.Size };
+      for (const p of O.PARAMS) {
+        if (p.key === 'Size') continue;
+        if (p.unit === 'enum') { trial[p.key] = p.options[Math.floor(Math.random() * p.options.length)][0]; continue; }
+        const v = p.min + Math.random() * (p.max - p.min);
+        trial[p.key] = +v.toFixed(decimals(p.step));
+      }
+      const r = O.build(trial);
+      if (!r.ok) continue;
+      if (!r.warnings.length) { applyRandom(trial, attempt + 1); return; }
+      if (!fallback) fallback = trial;
+    }
+    if (fallback) { applyRandom(fallback, 0); toast('Random result overlaps its neighbours, try again'); }
+    else toast('No valid random shape found, try again');
+  }
+
+  function applyRandom(params, tries) {
+    state.params = Object.assign({}, O.DEFAULTS, params);
+    syncAllFields();
+    rebuild();
+    commit();
+    if (tries) toast('Random shape · ' + (tries === 1 ? 'first try' : tries + ' tries'));
+  }
+
+  // ---------------------------------------------------------------------------------
   //  EXPORT / IMPORT
   // ---------------------------------------------------------------------------------
   function download(name, blob) {
@@ -771,7 +801,8 @@
       if (e.key === 'f' || e.key === 'F') fitView();
       else if (e.key === '1') setView('module');
       else if (e.key === '2') setView('array');
-      else if (e.key === 'r' || e.key === 'R') variation();
+      else if (e.key === 'R' && e.shiftKey) randomize();
+      else if (e.key === 'r') variation();
     });
   }
 
@@ -792,6 +823,7 @@
     $('redoBtn').addEventListener('click', redo);
     $('fitBtn').addEventListener('click', fitView);
     $('variantBtn').addEventListener('click', variation);
+    $('randomBtn').addEventListener('click', randomize);
     $('resetAllBtn').addEventListener('click', () => {
       state.params = Object.assign({}, O.DEFAULTS);
       syncAllFields(); rebuild(); commit(); toast('All parameters reset');

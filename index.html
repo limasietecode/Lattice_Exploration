@@ -40,7 +40,13 @@
   <aside class="sidebar left" id="paramPanel">
     <div class="panel-head">
       <h2>Module parameters</h2>
-      <button class="link-btn" id="resetAllBtn">Reset all</button>
+      <div class="panel-actions">
+        <button class="btn small accent" id="randomBtn" title="Randomise every value except Size (Shift+R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/></svg>
+          Random
+        </button>
+        <button class="link-btn" id="resetAllBtn">Reset all</button>
+      </div>
     </div>
     <p class="panel-note">Ratios are fractions of Size · angles in degrees · double-click a label to reset it.</p>
     <div id="paramGroups"></div>
